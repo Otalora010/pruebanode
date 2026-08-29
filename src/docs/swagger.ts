@@ -27,9 +27,9 @@ export const swaggerSpec = swaggerJsdoc({
           type: "object",
           required: ["name", "email", "password", "role"],
           properties: {
-            name: { type: "string" },
-            email: { type: "string", format: "email" },
-            password: { type: "string" },
+            name: { type: "string", example: "John Doe" },
+            email: { type: "string", format: "email" , example: "john.doe@example.com"},
+            password: { type: "string", example: "123" },
             role: {
               type: "string",
               enum: ["ADMIN", "USER"]

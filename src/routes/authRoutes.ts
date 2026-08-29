@@ -20,8 +20,10 @@ const controller = new AuthController();
  *             properties:
  *               email:
  *                 type: string
+ *                 example: "john.doe@example.com"
  *               password:
  *                 type: string
+ *                 example: "123"
  *     responses:
  *       200:
  *         description: Autenticación correcta

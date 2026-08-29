@@ -1,6 +1,7 @@
 {
   "name": "workspace-reservations-api",
   "version": "1.0.0",
+  "type": "module",
   "description": "Simulacro de prueba de desempeño Backend con Node.js, Express, TypeScript, PostgreSQL y Sequelize",
   "main": "dist/index.js",
   "scripts": {
