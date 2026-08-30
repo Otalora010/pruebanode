@@ -100,12 +100,37 @@ Con el servidor ejecutándose:
 http://localhost:3000/api/docs
 ```
 
+## Estilo de código — módulos con funciones
+
+Los modelos Sequelize se mantienen como clases (`class User extends Model`) por ser el patrón tipado de Sequelize.
+
+En cambio, `repositories/`, `services/` y `controllers/` están implementados como **módulos de funciones exportadas** (sin clases ni `new`). Ejemplo:
+
+```ts
+// repositories/UserRepository.ts
+export function createUser(data: ...) { return User.create(data); }
+export function findAllUsers() { return User.findAll({ attributes: { exclude: ["password"] } }); }
+
+// services/UserService.ts
+import * as userRepository from "../repositories/UserRepository";
+export async function createUser(data: CreateUserDto) { /* valida, hashea, llama a userRepository.createUser */ }
+
+// controllers/UserController.ts
+import * as userService from "../services/UserService";
+export async function createUser(req,res,next){ try{ const u=await userService.createUser(req.body); res.status(201).json(u);}catch(e){next(e)} }
+
+// routes/userRoutes.ts
+import * as userController from "../controllers/UserController";
+router.post("/", userController.createUser);
+router.get("/", authMiddleware, allowRoles(Role.ADMIN), userController.findAllUsers);
+```
+
+Las capas se comunican por imports directos de funciones, sin inyección por constructor. Los handlers siguen la firma `async (req,res,next) => { try{...}catch(e){next(e)} }`.
+
 ## JSDoc
 
 El código fuente incluye documentación JSDoc en DTOs, modelos, repositorios,
-servicios, controladores y middlewares. Los bloques describen los parámetros,
-valores de retorno y errores esperados, y aparecen al consultar los símbolos
-desde un editor compatible con TypeScript.
+servicios, controladores y middlewares. **Cada función exportada** documenta `@param`, `@returns` y `@throws {AppError}` cuando aplica, con el mismo estilo que ya tenía el proyecto, y aparece al consultar los símbolos desde un editor compatible con TypeScript.
 
 Los bloques `@swagger` de `src/routes/` también son comentarios JSDoc y se usan
 para generar la especificación OpenAPI que muestra Swagger UI.
@@ -141,7 +166,37 @@ para generar la especificación OpenAPI que muestra Swagger UI.
 - PUT `/api/reservations/:id`
 - DELETE `/api/reservations/:id`
 
-## GitFlow sugerido
+## GitFlow usado en esta entrega
+
+```text
+main
+develop
+feature/refactor-functions   # clases → funciones (11 commits separados por capa)
+feature/docs                 # JSDoc + README/TUTORIAL
+```
+
+Flujo aplicado:
+
+```bash
+git checkout -b develop
+git checkout -b feature/refactor-functions
+# refactor: convert user repository to functions
+# refactor: convert user service to functions
+# refactor: convert user controller to functions
+# (repetido para workspace, reservation)
+# refactor: convert auth service to functions
+# refactor: convert auth controller to functions
+git checkout develop && git merge --no-ff feature/refactor-functions
+
+git checkout -b feature/docs
+# docs: improve jsdoc and readme
+git checkout develop && git merge --no-ff feature/docs
+git checkout main && git merge --no-ff develop
+```
+
+`main` queda como versión estable final; `feature/*` se conservan sin borrar para trazabilidad.
+
+GitFlow sugerido (histórico):
 
 ```text
 main

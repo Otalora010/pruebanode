@@ -1,3 +1,9 @@
+/**
+ * Middleware de autorización por roles.
+ * Se combina con `authMiddleware` en las rutas para permitir solo a ciertos
+ * roles (ej. ADMIN) acceder al handler. Reutilizable y desacoplado de la
+ * lógica de negocio de los controladores.
+ */
 import { NextFunction, Request, Response } from "express";
 import { AppError } from "../errors/AppError";
 import { Role } from "../models/User";

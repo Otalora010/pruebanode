@@ -1,3 +1,8 @@
+/**
+ * Middleware de validación de parámetro `id`.
+ * Evita que lleguen al service valores no numéricos o negativos,
+ * devolviendo 400 antes de ejecutar el controlador. Se usa en rutas `/:id`.
+ */
 import { NextFunction, Request, Response } from "express";
 import { AppError } from "../errors/AppError";
 
