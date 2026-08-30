@@ -1,12 +1,11 @@
 import { Router } from "express";
-import { UserController } from "../controllers/UserController";
+import * as userController from "../controllers/UserController";
 import { authMiddleware } from "../middlewares/authMiddleware";
 import { allowRoles } from "../middlewares/roleMiddleware";
 import { validateIdParam } from "../middlewares/validateIdMiddleware";
 import { Role } from "../models/User";
 
 const router = Router();
-const controller = new UserController();
 
 /**
  * @swagger
@@ -36,8 +35,8 @@ const controller = new UserController();
  *       403:
  *         description: Rol no autorizado
  */
-router.post("/", controller.create);
-router.get("/", authMiddleware, allowRoles(Role.ADMIN), controller.findAll);
+router.post("/", userController.createUser);
+router.get("/", authMiddleware, allowRoles(Role.ADMIN), userController.findAllUsers);
 
 /**
  * @swagger
@@ -87,14 +86,14 @@ router.get("/", authMiddleware, allowRoles(Role.ADMIN), controller.findAll);
  *       204:
  *         description: Usuario eliminado
  */
-router.get("/:id", authMiddleware, validateIdParam, controller.findById);
-router.put("/:id", authMiddleware, validateIdParam, controller.update);
+router.get("/:id", authMiddleware, validateIdParam, userController.findUserById);
+router.put("/:id", authMiddleware, validateIdParam, userController.updateUser);
 router.delete(
   "/:id",
   authMiddleware,
   allowRoles(Role.ADMIN),
   validateIdParam,
-  controller.delete
+  userController.deleteUser
 );
 
 export default router;

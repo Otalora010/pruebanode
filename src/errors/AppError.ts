@@ -1,4 +1,9 @@
-/** Error esperado de la aplicación que incluye el estado HTTP de respuesta. */
+/**
+ * Error controlado de la aplicación.
+ * Representa fallos esperados de negocio (400,401,403,404,409) con un
+ * `statusCode` que `errorMiddleware` traduce a respuesta HTTP. Usar esta clase
+ * evita exponer stack traces y mantiene mensajes seguros para el cliente.
+ */
 export class AppError extends Error {
   /**
    * Crea un error controlado de la API.

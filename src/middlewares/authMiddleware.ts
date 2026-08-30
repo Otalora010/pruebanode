@@ -1,3 +1,9 @@
+/**
+ * Middleware de autenticación.
+ * Se ejecuta antes de los controladores protegidos para validar el JWT Bearer
+ * y poblar `req.user` con la identidad del usuario. Sin token válido la
+ * petición se rechaza con 401 y no llega al controlador.
+ */
 import { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import { env } from "../config/env";

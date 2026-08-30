@@ -21,22 +21,39 @@ PostgreSQL
 ```
 
 ### Route
-Define método HTTP y URL. No debe contener lógica de negocio.
+Define método HTTP y URL. No debe contener lógica de negocio. Importa funciones del controller directamente, sin instanciar clases:
+```ts
+import * as userController from "../controllers/UserController";
+router.post("/", userController.createUser);
+router.get("/", authMiddleware, allowRoles(Role.ADMIN), userController.findAllUsers);
+```
 
 ### Middleware
-Resuelve tareas transversales antes del controlador: autenticación, autorización y validación de parámetros.
+Resuelve tareas transversales antes del controlador: autenticación, autorización y validación de parámetros. Ver `src/middlewares/`:
+- `authMiddleware` valida Bearer JWT y puebla `req.user`.
+- `allowRoles(...roles)` filtra por rol.
+- `validateIdParam` valida `/:id` entero positivo.
+- `errorMiddleware` traduce `AppError` a HTTP al final de la cadena.
 
 ### Controller
-Traduce HTTP hacia la aplicación. Recibe `req`, invoca el servicio y construye `res`.
+Traduce HTTP hacia la aplicación. Cada handler es `async (req,res,next) => { try{...}catch(e){next(e)} }` e importa funciones del service:
+```ts
+import * as userService from "../services/UserService";
+export async function createUser(req,res,next){ const u=await userService.createUser(req.body); res.status(201).json(u); }
+```
 
 ### Service
-Contiene reglas de negocio. Decide si una operación es válida.
+Contiene reglas de negocio. Decide si una operación es válida. Importa funciones del repository directamente:
+```ts
+import * as userRepository from "../repositories/UserRepository";
+export async function createUser(data){ /* valida, hashea, llama userRepository.createUser */ }
+```
 
 ### Repository
-Concentra el acceso a datos. El servicio no necesita conocer detalles de consultas Sequelize.
+Concentra el acceso a datos mediante funciones exportadas (`createUser`, `findAllUsers`, `findUserById`, etc.). El servicio no necesita conocer detalles de consultas Sequelize.
 
 ### Model
-Representa la tabla y sus restricciones mediante Sequelize.
+Representa la tabla y sus restricciones mediante Sequelize. **Los modelos sí se mantienen como clases** (`class User extends Model`) por ser el patrón tipado de Sequelize.
 
 ---
 
@@ -60,14 +77,16 @@ El `id` identifica al usuario y el `role` permite autorización.
 
 `allowRoles()` decide qué roles pueden continuar.
 
-Ejemplo:
+Ejemplo (patrón actual con funciones, sin instanciar clases):
 
 ```ts
+import * as workspaceController from "../controllers/WorkspaceController";
+
 router.post(
   "/",
   authMiddleware,
   allowRoles(Role.ADMIN),
-  controller.create
+  workspaceController.createWorkspace
 );
 ```
 
@@ -168,7 +187,33 @@ La documentación se monta en `/api/docs`.
 
 ## 10. GitFlow
 
-Flujo recomendado:
+Flujo aplicado en esta entrega (clases → funciones + docs):
+
+```bash
+git checkout -b develop
+git checkout -b feature/refactor-functions
+# refactor: convert user repository to functions
+# refactor: convert user service to functions
+# refactor: convert user controller to functions
+# refactor: convert workspace repository to functions
+# refactor: convert workspace service to functions
+# refactor: convert workspace controller to functions
+# refactor: convert reservation repository to functions
+# refactor: convert reservation service to functions
+# refactor: convert reservation controller to functions
+# refactor: convert auth service to functions
+# refactor: convert auth controller to functions
+git checkout develop && git merge --no-ff feature/refactor-functions
+
+git checkout -b feature/docs
+# docs: improve jsdoc and readme
+git checkout develop && git merge --no-ff feature/docs
+git checkout main && git merge --no-ff develop
+```
+
+Las ramas `feature/*` se conservan sin borrar para trazabilidad.
+
+Flujo recomendado (histórico) por funcionalidad:
 
 ```bash
 git init
@@ -183,9 +228,7 @@ git checkout develop
 git merge feature/authentication
 ```
 
-Se repite por cada funcionalidad.
-
-La idea es que `main` represente una versión estable y `develop` integre el trabajo antes de llegar a `main`.
+Se repite por cada funcionalidad. `main` representa versión estable y `develop` integra antes de llegar a `main`.
 
 ---
 
@@ -247,14 +290,23 @@ Sequelize
 PostgreSQL
 ```
 
-Ejemplo para crear un espacio:
+Ejemplo para crear un espacio (patrón funciones, sin `new`):
 
 ```text
 req.body
   ↓
 CreateWorkspaceDto
   ↓
-WorkspaceService.create(data)
+createWorkspace(data)  // función de services/WorkspaceService.ts
+  ↓
+createWorkspace(data)  // función de repositories/WorkspaceRepository.ts
+```
+
+Las rutas importan funciones del controller directamente:
+
+```ts
+import * as workspaceController from "../controllers/WorkspaceController";
+router.post("/", authMiddleware, allowRoles(Role.ADMIN), workspaceController.createWorkspace);
 ```
 
 El DTO describe los campos permitidos por la operación. La validación real continúa en el Service.
