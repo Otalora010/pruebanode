@@ -1,12 +1,11 @@
 import { Router } from "express";
-import { WorkspaceController } from "../controllers/WorkspaceController";
+import * as workspaceController from "../controllers/WorkspaceController";
 import { authMiddleware } from "../middlewares/authMiddleware";
 import { allowRoles } from "../middlewares/roleMiddleware";
 import { validateIdParam } from "../middlewares/validateIdMiddleware";
 import { Role } from "../models/User";
 
 const router = Router();
-const controller = new WorkspaceController();
 
 /**
  * @swagger
@@ -34,12 +33,12 @@ const controller = new WorkspaceController();
  *       201:
  *         description: Espacio creado
  */
-router.get("/", authMiddleware, controller.findAll);
+router.get("/", authMiddleware, workspaceController.findAllWorkspaces);
 router.post(
   "/",
   authMiddleware,
   allowRoles(Role.ADMIN),
-  controller.create
+  workspaceController.createWorkspace
 );
 
 /**
@@ -92,7 +91,7 @@ router.get(
   "/:id",
   authMiddleware,
   validateIdParam,
-  controller.findById
+  workspaceController.findWorkspaceById
 );
 
 router.put(
@@ -100,7 +99,7 @@ router.put(
   authMiddleware,
   allowRoles(Role.ADMIN),
   validateIdParam,
-  controller.update
+  workspaceController.updateWorkspace
 );
 
 router.delete(
@@ -108,7 +107,7 @@ router.delete(
   authMiddleware,
   allowRoles(Role.ADMIN),
   validateIdParam,
-  controller.delete
+  workspaceController.deleteWorkspace
 );
 
 export default router;
