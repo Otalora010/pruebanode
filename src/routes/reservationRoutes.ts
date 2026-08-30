@@ -1,12 +1,11 @@
 import { Router } from "express";
-import { ReservationController } from "../controllers/ReservationController";
+import * as reservationController from "../controllers/ReservationController";
 import { authMiddleware } from "../middlewares/authMiddleware";
 import { allowRoles } from "../middlewares/roleMiddleware";
 import { validateIdParam } from "../middlewares/validateIdMiddleware";
 import { Role } from "../models/User";
 
 const router = Router();
-const controller = new ReservationController();
 
 /**
  * @swagger
@@ -36,12 +35,12 @@ const controller = new ReservationController();
  *       200:
  *         description: Lista de reservas
  */
-router.post("/", authMiddleware, controller.create);
+router.post("/", authMiddleware, reservationController.createReservation);
 router.get(
   "/",
   authMiddleware,
   allowRoles(Role.ADMIN),
-  controller.findAll
+  reservationController.findAllReservations
 );
 
 /**
@@ -59,7 +58,7 @@ router.get(
 router.get(
   "/my-reservations",
   authMiddleware,
-  controller.findMine
+  reservationController.findMyReservations
 );
 
 /**
@@ -112,21 +111,21 @@ router.get(
   "/:id",
   authMiddleware,
   validateIdParam,
-  controller.findById
+  reservationController.findReservationById
 );
 
 router.put(
   "/:id",
   authMiddleware,
   validateIdParam,
-  controller.update
+  reservationController.updateReservation
 );
 
 router.delete(
   "/:id",
   authMiddleware,
   validateIdParam,
-  controller.delete
+  reservationController.deleteReservation
 );
 
 export default router;
